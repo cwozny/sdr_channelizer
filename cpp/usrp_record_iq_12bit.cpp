@@ -77,14 +77,6 @@ int UHD_SAFE_MAIN(int argc, char *argv[])
 
   std::cout << "Number of RX channels: " << usrp->get_rx_num_channels() << std::endl;
 
-  // Set the time on the device
-
-  const double timeInSecs = std::chrono::system_clock::now().time_since_epoch() / std::chrono::nanoseconds(1) * 1e-9;
-
-  usrp->set_time_now(uhd::time_spec_t(timeInSecs));
-
-  std::this_thread::sleep_for(std::chrono::milliseconds(100));
-
   // Set up the configuration parameters necessary to receive samples with the device
 
   // create a receive streamer
@@ -96,6 +88,16 @@ int UHD_SAFE_MAIN(int argc, char *argv[])
   usrp->set_rx_rate(requestedSampleRateSps);
   receivedSampleRateSps = usrp->get_rx_rate();
   std::cout << "Sample Rate = " << receivedSampleRateSps*1e-6 << " Msps\n";
+
+  // Set the time on the device. Do this after the sample rate: on a B-series
+  // device, a new rate can change the master clock rate, and that scales the
+  // device time (by 16/20 on a B200mini at 20 Msps).
+
+  const double timeInSecs = std::chrono::system_clock::now().time_since_epoch() / std::chrono::nanoseconds(1) * 1e-9;
+
+  usrp->set_time_now(uhd::time_spec_t(timeInSecs));
+
+  std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
   // Set analog bandwidth of device
 
