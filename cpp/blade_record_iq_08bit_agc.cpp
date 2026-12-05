@@ -207,10 +207,6 @@ int main(const int argc, const char *argv[])
     return __LINE__;
   }
 
-  bladerf_gain actualGain = 0;
-  bladerf_get_gain(dev, channel, &actualGain);
-  std::cout << "Gain range = [" << minGainDb << ", " << maxGainDb << "] dB, start = " << actualGain << " dB" << std::endl;
-
   // Compute the requested number of samples and buffer size
 
   const std::uint64_t requested_num_samples = dwellDuration*receivedSampleRate + FILTER_DELAY;
@@ -258,6 +254,13 @@ int main(const int argc, const char *argv[])
     bladerf_close(dev);
     return __LINE__;
   }
+
+  // Read back the starting gain only now. Until RX is enabled, bladerf_get_gain()
+  // does not give the gain that was set.
+
+  bladerf_gain actualGain = 0;
+  bladerf_get_gain(dev, channel, &actualGain);
+  std::cout << "Gain range = [" << minGainDb << ", " << maxGainDb << "] dB, start = " << actualGain << " dB" << std::endl;
 
   // Specify the endianness of the recording
 
