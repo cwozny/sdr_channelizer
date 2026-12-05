@@ -267,7 +267,7 @@ int main(const int argc, const char *argv[])
   }
   else if constexpr (std::endian::native == std::endian::little)
   {
-    packet.endianness = 0x02020202;
+    packet.endianness = 0x03030303;
   }
   else
   {
