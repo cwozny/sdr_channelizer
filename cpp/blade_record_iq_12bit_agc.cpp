@@ -319,11 +319,14 @@ int main(const int argc, const char *argv[])
     bladerf_get_gain(dev, channel, &actualGain);
     packet.rxGainDb = static_cast<float>(actualGain);
 
-    const std::double_t relativeSampleTimeSecs = (meta.timestamp - startTimeTicks) * 1.0 / packet.sampleRateSps;
+    status = bladerf_sync_rx(dev, iq, requested_num_samples, &meta, 5000);
+
+    // With BLADERF_META_FLAG_RX_NOW, bladerf_sync_rx() sets meta.timestamp to the
+    // device time of the first sample it read. libbladeRF buffers samples from the
+    // time RX is enabled, so this time can be before startTimeTicks.
+    const std::double_t relativeSampleTimeSecs = static_cast<std::int64_t>(meta.timestamp - startTimeTicks) * 1.0 / packet.sampleRateSps;
 
     packet.sampleStartTime = startTimeSecs + relativeSampleTimeSecs + filterDelaySecs;
-
-    status = bladerf_sync_rx(dev, iq, requested_num_samples, &meta, 5000);
 
     if (status != 0)
     {
